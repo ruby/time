@@ -587,6 +587,19 @@ class TestTimeExtension < Test::Unit::TestCase # :nodoc:
     assert_equal(Time.local(2015, 12, 28), Time.strptime("53 15", "%V %g"))
   end
 
+  def test_strptime_wuvg_with_time
+    assert_equal(Time.local(2024, 1, 1, 12, 30, 15), Time.strptime("2024-W01-1 12:30:15", "%G-W%V-%u %H:%M:%S"))
+    assert_equal(Time.local(2019, 2, 7, 10, 20), Time.strptime("4 5 2019 10:20", "%u %U %Y %H:%M"))
+
+    t = Time.strptime("2020-W53-5 23:59:59.5 -0500", "%G-W%V-%u %H:%M:%S.%N %z")
+    assert_equal(Time.utc(2021, 1, 2, 4, 59, 59.5r), t)
+    assert_equal(-18000, t.utc_offset)
+
+    t = Time.strptime("2024-W01-1 01:00 UTC", "%G-W%V-%u %H:%M %Z")
+    assert_equal(Time.utc(2024, 1, 1, 1), t)
+    assert_equal(true, t.utc?)
+  end
+
   def test_nsec
     assert_equal(123456789, Time.parse("2000-01-01T00:00:00.123456789+00:00").tv_nsec)
   end

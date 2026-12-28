@@ -481,8 +481,10 @@ class Time
         year = yield(year) if year && block_given?
         yday = d[:yday]
         if (d[:cwyear] && !year) || ((d[:cwday] || d[:cweek]) && !(d[:mon] && d[:mday]))
-          # make_time doesn't deal with cwyear/cwday/cweek
-          return Date.strptime(date, format).to_time
+          # make_time doesn't deal with cwyear/cwday/cweek, give it the calendar date
+          week_date = Date.strptime(date, format)
+          year, yday = week_date.year, nil
+          d[:mon], d[:mday] = week_date.mon, week_date.mday
         end
         if (d[:wnum0] || d[:wnum1]) && !yday && !(d[:mon] && d[:mday])
           yday = Date.strptime(date, format).yday
