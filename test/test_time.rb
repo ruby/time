@@ -13,6 +13,15 @@ class TestTimeExtension < Test::Unit::TestCase # :nodoc:
     assert_equal(-7 * 3600, t.utc_offset)
   end
 
+  def test_rfc2822_obsolete_year
+    assert_equal(Time.utc(2049, 1, 1), Time.rfc2822("1 Jan 49 00:00 +0000"))
+    assert_equal(Time.utc(1950, 1, 1), Time.rfc2822("1 Jan 50 00:00 +0000"))
+    assert_equal(Time.utc(1949, 1, 1), Time.rfc2822("1 Jan 049 00:00 +0000"))
+    assert_equal(Time.utc(1900, 1, 1), Time.rfc2822("1 Jan 000 00:00 +0000"))
+    assert_equal(Time.utc(2000, 1, 1), Time.rfc2822("1 Jan 100 00:00 +0000"))
+    assert_equal(Time.utc(2049, 1, 1), Time.rfc2822("1 Jan 149 00:00 +0000"))
+  end
+
   def test_rfc2822
     t = Time.rfc2822("Fri, 21 Nov 1997 09:55:06 -0600")
     assert_equal(Time.utc(1997, 11, 21, 9, 55, 6) + 6 * 3600, t)
