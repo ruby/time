@@ -529,19 +529,19 @@ class Time
         day = $1.to_i
         mon = MonthValue[$2.upcase]
         year = $3.to_i
-        short_year_p = $3.length <= 3
+        year_digits = $3.length
         hour = $4.to_i
         min = $5.to_i
         sec = $6 ? $6.to_i : 0
         zone = $7
 
-        if short_year_p
-          # following year completion is compliant with RFC 2822.
-          year = if year < 50
-                   2000 + year
-                 else
-                   1900 + year
-                 end
+        # following year completion is compliant with RFC 2822.
+        # A two digit year below 50 is in 20xx, other two and three
+        # digit years are offset from 1900.
+        if year_digits == 2 && year < 50
+          year += 2000
+        elsif year_digits <= 3
+          year += 1900
         end
 
         off = zone_offset(zone)
