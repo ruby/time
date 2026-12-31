@@ -155,6 +155,22 @@ class Time
     private :month_days
 
     def apply_offset(year, mon, day, hour, min, sec, off)
+      unless (1..12).cover?(mon)
+        raise ArgumentError, "mon out of range"
+      end
+      unless (1..31).cover?(day)
+        raise ArgumentError, "mday out of range"
+      end
+      unless (0..59).cover?(min)
+        raise ArgumentError, "min out of range"
+      end
+      unless (0..60).cover?(sec)
+        raise ArgumentError, "sec out of range"
+      end
+      unless (0..23).cover?(hour) || (hour == 24 && min == 0 && sec == 0)
+        raise ArgumentError, "hour out of range"
+      end
+
       if off < 0
         off = -off
         off, o = off.divmod(60)
@@ -162,17 +178,16 @@ class Time
         off, o = off.divmod(60)
         if o != 0 then min += o; o, min = min.divmod(60); off += o end
         off, o = off.divmod(24)
-        if o != 0 then hour += o; o, hour = hour.divmod(24); off += o end
+        if o != 0 || hour == 24 then hour += o; o, hour = hour.divmod(24); off += o end
         if off != 0
           day += off
-          days = month_days(year, mon)
-          if days and days < day
+          while (days = month_days(year, mon)) && days < day
+            day -= days
             mon += 1
             if 12 < mon
               mon = 1
               year += 1
             end
-            day = 1
           end
         end
       elsif 0 < off
@@ -182,15 +197,15 @@ class Time
         if o != 0 then min -= o; o, min = min.divmod(60); off -= o end
         off, o = off.divmod(24)
         if o != 0 then hour -= o; o, hour = hour.divmod(24); off -= o end
-        if off != 0 then
+        if off != 0
           day -= off
-          if day < 1
+          while day < 1
             mon -= 1
             if mon < 1
               year -= 1
               mon = 12
             end
-            day = month_days(year, mon)
+            day += month_days(year, mon)
           end
         end
       end

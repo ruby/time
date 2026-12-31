@@ -354,6 +354,32 @@ class TestTimeExtension < Test::Unit::TestCase # :nodoc:
     assert_raise(ArgumentError) { Time.parse("2014-13-13T18:00:00-0900") }
   end
 
+  def test_apply_offset_out_of_range_and_day_rollover
+    assert_raise(ArgumentError) { Time.rfc2822("99 Feb 2026 23:00:00 -0200") }
+    assert_raise(ArgumentError) { Time.rfc2822("32 Feb 2026 23:00:00 -0200") }
+    assert_raise(ArgumentError) { Time.rfc2822("00 Feb 2026 00:00:00 +0200") }
+    assert_raise(ArgumentError) { Time.rfc2822("15 Jan 2026 25:00:00 -0200") }
+    assert_raise(ArgumentError) { Time.rfc2822("15 Jan 2026 24:00:01 -0200") }
+    assert_raise(ArgumentError) { Time.rfc2822("15 Jan 2026 23:99:00 -0230") }
+    assert_raise(ArgumentError) { Time.rfc2822("15 Jan 2026 23:00:61 -0200") }
+    assert_raise(ArgumentError) { Time.parse("2026-01-15 25:00:00 -0200") }
+    assert_raise(ArgumentError) { Time.parse("2026-01-15 23:99:00 -0230") }
+    assert_raise(ArgumentError) { Time.parse("2026-01-15 23:00:99 -00:00:30") }
+
+    assert_equal(Time.new(2026, 3, 1, 23, 0, 0, "-02:00"),
+                 Time.rfc2822("29 Feb 2026 23:00:00 -0200"))
+    assert_equal(Time.new(2026, 3, 2, 23, 0, 0, "-02:00"),
+                 Time.rfc2822("30 Feb 2026 23:00:00 -0200"))
+    assert_equal(Time.new(2026, 5, 1, 23, 0, 0, "-02:00"),
+                 Time.rfc2822("31 Apr 2026 23:00:00 -0200"))
+    assert_equal(Time.new(2026, 1, 16, 0, 0, 0, "-02:00"),
+                 Time.rfc2822("15 Jan 2026 24:00:00 -0200"))
+    assert_equal(Time.new(2026, 1, 16, 0, 0, 0, "-00:01"),
+                 Time.rfc2822("15 Jan 2026 24:00:00 -0001"))
+    assert_equal(Time.new(2026, 1, 16, 0, 0, 0, "+02:00"),
+                 Time.rfc2822("15 Jan 2026 24:00:00 +0200"))
+  end
+
   def test_zone_0000
     assert_equal(true, Time.parse("2000-01-01T00:00:00Z").utc?)
     assert_equal(true, Time.parse("2000-01-01T00:00:00-00:00").utc?)
